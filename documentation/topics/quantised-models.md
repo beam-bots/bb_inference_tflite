@@ -44,8 +44,8 @@ would run and return wrong answers without an error.
 
 ## Why the codec converts
 
-Converting is cheap or expensive depending on where it happens, and only the
-codec is in the right place.
+An image codec can combine input quantisation with image preparation, and
+dequantise only the output values it reads.
 
 Converting a whole tensor element by element in Nx's binary backend costs
 hundreds of milliseconds for a camera frame, which is longer than many models
