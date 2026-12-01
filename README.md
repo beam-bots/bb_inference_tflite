@@ -33,11 +33,11 @@ end
 
 ## Quantised models
 
-Raw values pass straight through. `describe/1` reports each tensor's raw type
-and its scale and zero point - per tensor, or per axis with the axis - and
-`run/2` takes and returns tensors of exactly those types, refusing an input
-of the wrong type rather than reinterpreting its bytes. The model's codec
-quantises and dequantises.
+Raw values pass straight through: `describe/1` reports each tensor's raw
+type with its scale and zero point, `run/2` takes and returns tensors of
+exactly those types, and the model's codec quantises and dequantises.
+[Quantised models](documentation/topics/quantised-models.md) explains how,
+and why the conversion belongs to the codec.
 
 Layout is always `nil`: TFLite tensors carry none.
 
@@ -48,6 +48,20 @@ Layout is always `nil`: TFLite tensors carry none.
 
 ## Installation
 
+With [Igniter](https://hex.pm/packages/igniter):
+
+```bash
+mix igniter.install bb_inference_tflite
+```
+
+This adds the dependency and runs `bb_inference`'s installer, which adds
+`BB.Inference` to the robot's extensions, adds the `:bb_inference` compiler
+so builds fetch model artefacts, and ignores `priv/bb_inference/` in
+`.gitignore`. Pass `--robot MyApp.Robot` to choose the robot. It then prints
+a model declaration using this runtime to paste into the robot.
+
+Or add it to your dependencies by hand:
+
 ```elixir
 def deps do
   [
@@ -55,3 +69,11 @@ def deps do
   ]
 end
 ```
+
+## Documentation
+
+- [Quantised models](https://hexdocs.pm/bb_inference_tflite/quantised-models.html) -
+  what `describe/1` reports for a quantised tensor, what `run/2` accepts,
+  and why the codec does the conversion
+- [`bb_inference`](https://hexdocs.pm/bb_inference) - declaring models,
+  codecs and runtimes
