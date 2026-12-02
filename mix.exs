@@ -59,6 +59,9 @@ defmodule BB.Inference.TFLite.MixProject do
       extras:
         ["README.md", "CHANGELOG.md"]
         |> Enum.concat(Path.wildcard("documentation/**/*.{md,livemd,cheatmd}")),
+      groups_for_extras: [
+        Explanation: ~r/topics\//
+      ],
       source_ref: "main",
       source_url: "https://github.com/beam-bots/bb_inference_tflite"
     ]

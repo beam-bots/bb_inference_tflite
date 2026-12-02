@@ -12,7 +12,7 @@ defmodule BB.Inference.TFLite do
         source "https://storage.googleapis.com/download.tensorflow.org/models/tflite/coco_ssd_mobilenet_v1_1.0_quant_2018_06_29.zip"
         archive_member "detect.tflite"
         sha256 "e4b118e5e4531945de2e659742c7c590f7536f8d0ed26d135abcfe83b4779d13"
-        codec BB.Estimator.ObjectDetection.FinalDetections
+        codec {BB.Estimator.ObjectDetection.FinalDetections, mean: 127.5, std: 127.5}
       end
 
   ## Quantised models
