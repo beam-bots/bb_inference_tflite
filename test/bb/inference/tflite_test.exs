@@ -7,6 +7,7 @@ defmodule BB.Inference.TFLiteTest do
 
   alias BB.Inference.Description
   alias BB.Inference.Description.Tensor
+  alias BB.Inference.Image
   alias BB.Inference.Quantisation
   alias BB.Inference.TFLite
   alias BB.Inference.TFLite.TinyTFLite
@@ -105,5 +106,37 @@ defmodule BB.Inference.TFLiteTest do
     refute TFLite.can?(:describe_layout)
     refute TFLite.can?({:format, :onnx})
     refute TFLite.can?(:unload)
+  end
+
+  describe "prepare_image/2" do
+    test "prepares a quantised image input in Nx" do
+      quantisation = %Quantisation{scale: 1 / 128, zero_point: 128}
+
+      tensor = %Tensor{
+        name: "image",
+        shape: {1, 8, 8, 3},
+        type: {:u, 8},
+        quantisation: quantisation
+      }
+
+      schema = Spark.Options.new!(Image.options_schema())
+      opts = Spark.Options.validate!([mean: 127.5, std: 127.5], schema)
+
+      {:ok, spec} = Image.spec(%Description{runtime: TFLite}, tensor, opts)
+
+      # Luma 126 with neutral chroma is pixel 128 on every channel, which this
+      # input's scale maps to 128 * 128 / 127.5, rounded to 129.
+      grey = %{
+        format: {:raw, :I420},
+        width: 16,
+        height: 16,
+        data: :binary.copy(<<126>>, 256) <> :binary.copy(<<128>>, 128)
+      }
+
+      assert {:ok, prepared, _transform} = Image.prepare(grey, spec)
+      assert Nx.shape(prepared) == {1, 8, 8, 3}
+      assert Nx.type(prepared) == {:u, 8}
+      assert prepared |> Nx.to_flat_list() |> Enum.uniq() == [129]
+    end
   end
 end

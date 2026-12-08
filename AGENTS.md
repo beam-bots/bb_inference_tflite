@@ -11,9 +11,11 @@ Guidance for coding agents working on `bb_inference_tflite`.
 ## What this package is
 
 One `BB.Inference.Runtime`, `BB.Inference.TFLite`, over `tflite_elixir`. It loads an artefact,
-describes it, and runs it. It never quantises, dequantises or prepares
-inputs: that is the model codec's job, in the task's package. The contract
-and its reasons are in `bb_inference`'s AGENTS.md.
+describes it, and runs it, and prepares image inputs by delegating
+`prepare_image/2` to `BB.Inference.Image.Nx`. `run/2` never quantises or
+dequantises; an image input is quantised as it is prepared, and outputs are
+dequantised by the model's codec. The contract and its reasons are in
+`bb_inference`'s AGENTS.md.
 
 ## Design decisions worth not re-litigating
 
@@ -24,6 +26,10 @@ and its reasons are in `bb_inference`'s AGENTS.md.
   `quantization_params`, as a `BB.Inference.Quantisation`.
 - **The interpreter belongs to the model's process**, which serialises
   every call.
+- **Images are prepared in Nx, not OpenCV.** `tflite_elixir` doesn't bring
+  in evision, and James decided TFLite should use Nx, assuming users run a
+  compiled Nx backend (EXLA etc.). On the binary backend it is seconds a
+  frame; the moduledoc says so.
 
 ## Testing notes
 

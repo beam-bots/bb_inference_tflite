@@ -34,10 +34,17 @@ end
 ## Quantised models
 
 Raw values pass straight through: `describe/1` reports each tensor's raw
-type with its scale and zero point, `run/2` takes and returns tensors of
-exactly those types, and the model's codec quantises and dequantises.
+type with its scale and zero point, and `run/2` takes and returns tensors of
+exactly those types. Image inputs are quantised as they are prepared, and
+the model's codec dequantises outputs.
 [Quantised models](documentation/topics/quantised-models.md) explains how,
-and why the conversion belongs to the codec.
+and why.
+
+## Images
+
+Image inputs are prepared in Nx, with `BB.Inference.Image.Nx`. Configure a
+compiled Nx backend, such as EXLA: on Nx's default binary backend, preparing
+a camera frame takes seconds.
 
 Layout is always `nil`: TFLite tensors carry none.
 

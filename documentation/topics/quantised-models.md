@@ -7,11 +7,12 @@ SPDX-License-Identifier: Apache-2.0
 # Quantised models
 
 Many TensorFlow Lite models are quantised: their tensors hold small integers,
-usually `u8` or `s8`, standing in for real values. `BB.Inference.TFLite`
-neither quantises a model's inputs nor dequantises its outputs. It reports
-how the model's integers map to real values and passes the integers
-through. The model's codec does the conversion. This page explains what
-the runtime reports, what it accepts, and why the work sits in the codec.
+usually `u8` or `s8`, standing in for real values. `BB.Inference.TFLite`'s
+`run/2` neither quantises a model's inputs nor dequantises its outputs. It
+reports how the model's integers map to real values and passes the integers
+through. An image input is quantised as it is prepared, and the model's
+codec dequantises outputs. This page explains what the runtime reports, what
+it accepts, and why the work sits where it does.
 
 ## What `describe/1` reports
 
@@ -42,25 +43,24 @@ the interpreter read each float as four unrelated pixels. Casting it would
 truncate values the model expected in a different range. Either way the model
 would run and return wrong answers without an error.
 
-## Why the codec converts
+## Why `run/2` doesn't convert
 
-An image codec can combine input quantisation with image preparation, and
-dequantise only the output values it reads.
+Input quantisation folds into image preparation, and outputs are cheapest
+dequantised only where they are read.
 
-Converting a whole tensor element by element in Nx's binary backend costs
-hundreds of milliseconds for a camera frame, which is longer than many models
-take to run. An image codec doesn't need that step at all. It is already
-scaling pixels while the image is an OpenCV matrix, to apply the model's
-mean and standard deviation, and quantising an input is one more scale and
-offset. Folded together, they are a single affine step per channel that
-OpenCV applies while it converts the element type.
+Preparing an image already scales its pixels, to apply the model's mean and
+standard deviation, and quantising an input is one more scale and offset.
+Folded together, they are a single affine step per channel, applied as the
+image is converted to the tensor's type - in Nx here, through
+`BB.Inference.Image.Nx`. A separate pass over the prepared tensor would be
+pure waste.
 
-Outputs are similar. A detector's output often has thousands of rows, and
+Outputs are different. A detector's output often has thousands of rows, and
 most are discarded after reading one value. A codec that dequantises only the
 values it reads, with `BB.Inference.Quantisation.value/5`, never converts
 the rest.
 
-A runtime can't make either saving, because it doesn't know what the tensors
+A runtime can't make that saving, because it doesn't know what the outputs
 mean. If it dequantised every output, every model would pay the full cost on
 every inference.
 
@@ -80,8 +80,8 @@ model :detector do
 end
 ```
 
-The codec normalises each pixel to `(pixel - 127.5) / 127.5`, then quantises
-it to `real * 128 + 128`. Together these map almost exactly back onto the
+Preparing the image normalises each pixel to `(pixel - 127.5) / 127.5`, then
+quantises it to `real * 128 + 128`. Together these map almost exactly back onto the
 raw pixel, which is what this model's input expects. The same options suit
 the float version of the model, because they describe what the network was
 trained on rather than how the file stores it.
