@@ -9,7 +9,7 @@ defmodule BB.Inference.TFLite.MixProject do
   A BB.Inference runtime that runs TensorFlow Lite models through tflite_elixir.
   """
 
-  @version "0.1.0"
+  @version "0.1.1"
 
   def project do
     [

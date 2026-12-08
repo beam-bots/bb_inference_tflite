@@ -11,6 +11,15 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.1.1](https://github.com/beam-bots/bb_inference_tflite/compare/v0.1.0...v0.1.1) (2026-12-08)
+
+
+
+
+### Improvements:
+
+* prepare image inputs in Nx (#5) by James Harton
+
 ## [v0.1.0](https://github.com/beam-bots/bb_inference_tflite/compare/v0.1.0...v0.1.0) (2026-12-01)
 
 

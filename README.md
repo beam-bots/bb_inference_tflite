@@ -72,7 +72,7 @@ Or add it to your dependencies by hand:
 ```elixir
 def deps do
   [
-    {:bb_inference_tflite, "~> 0.1.0"}
+    {:bb_inference_tflite, "~> 0.1.1"}
   ]
 end
 ```
