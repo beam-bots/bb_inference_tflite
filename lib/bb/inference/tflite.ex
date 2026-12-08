@@ -29,6 +29,16 @@ defmodule BB.Inference.TFLite do
   - **layout** - always `nil`. TFLite tensors carry no layout; NHWC is a
     convention, and codecs infer it from the shape.
 
+  ## Images
+
+  `prepare_image/2` prepares image inputs in Nx, with
+  `BB.Inference.Image.Nx`. It runs on the application's Nx compiler and
+  backend; configure a compiled one, such as EXLA, because on Nx's default
+  binary backend preparing a camera frame takes seconds:
+
+      config :nx, default_backend: EXLA.Backend
+      config :nx, :default_defn_options, compiler: EXLA
+
   ## The interpreter
 
   A TFLite interpreter belongs to one process. The model's controller is the
@@ -95,6 +105,9 @@ defmodule BB.Inference.TFLite do
   def can?(:describe_quantisation), do: true
   def can?({:format, :tflite}), do: true
   def can?(_capability), do: false
+
+  @impl true
+  defdelegate prepare_image(frame, spec), to: BB.Inference.Image.Nx, as: :prepare
 
   defp threads(opts), do: Keyword.get(opts, :threads, System.schedulers_online())
 
